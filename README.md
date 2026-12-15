@@ -3,6 +3,12 @@
 [If you need a complete guide please head to this medium story!
 ](https://rezakhademix.medium.com/a-complete-guide-to-monitor-postgresql-with-prometheus-and-grafana-5611af229882)
 
+## Dashboard preview
+
+![PostgreSQL dashboard overview with configuration, exporter resources, and active sessions](docs/images/postgresql-dashboard-overview.png)
+
+![PostgreSQL database statistics with transactions, locks, row rates, cache hits, and checkpoint activity](docs/images/postgresql-dashboard-database-stats.png)
+
 ## Requirements
 * Install Docker
 
@@ -22,10 +28,11 @@
 
 1. Open Grafana at `http://localhost:${GRAFANA_PORT:-3000}` and sign in with the `admin` user and the value of `GRAFANA_PASSWORD`.
 2. Add a Prometheus data source whose URL is `http://prometheus:9090` when Grafana is running in this Compose stack.
-3. Import `grafana-dashboard-to-import.json` and select that Prometheus data source when prompted.
+3. Import `grafana-dashboard-to-import.json`, then select your Prometheus data source in the dashboard's **datasource** dropdown.
 
 The dashboard variables are filters over Prometheus labels:
 
+- **datasource** selects the Prometheus data source added above.
 - **Job** selects the Prometheus scrape job. The default `postgresql` job scrapes `postgresql-exporter:9187`.
 - **Instance** selects the exporter endpoint within the selected job. The default is `postgresql-exporter:9187`.
 - **Interval** controls the range vector used by rate calculations. Auto is normally appropriate; choose a longer value when viewing a long time range or a shorter value for more responsive detail.
