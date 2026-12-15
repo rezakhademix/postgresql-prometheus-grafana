@@ -119,6 +119,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Total rows fetched since PostgreSQL statistics were reset, across the selected databases. This is not a total for the dashboard time range.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -183,7 +184,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "SUM(pg_stat_database_tup_fetched{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\"})",
+          "expr": "sum(pg_stat_database_tup_fetched{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\"})",
           "format": "time_series",
           "intervalFactor": 2,
           "range": true,
@@ -191,7 +192,7 @@
           "step": 4
         }
       ],
-      "title": "Current fetch data",
+      "title": "Cumulative Rows Fetched",
       "type": "stat"
     },
     {
@@ -199,6 +200,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Total rows inserted since PostgreSQL statistics were reset, across the selected databases. This is not a total for the dashboard time range.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -262,14 +264,14 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "SUM(pg_stat_database_tup_inserted{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\"})",
+          "expr": "sum(pg_stat_database_tup_inserted{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\"})",
           "format": "time_series",
           "intervalFactor": 2,
           "refId": "A",
           "step": 4
         }
       ],
-      "title": "Current insert data",
+      "title": "Cumulative Rows Inserted",
       "type": "stat"
     },
     {
@@ -277,6 +279,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Total rows updated since PostgreSQL statistics were reset, across the selected databases. This is not a total for the dashboard time range.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -340,14 +343,14 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "SUM(pg_stat_database_tup_updated{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\"})",
+          "expr": "sum(pg_stat_database_tup_updated{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\"})",
           "format": "time_series",
           "intervalFactor": 2,
           "refId": "A",
           "step": 4
         }
       ],
-      "title": "Current update data",
+      "title": "Cumulative Rows Updated",
       "type": "stat"
     },
     {
@@ -973,6 +976,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Planner estimate of memory available for disk caching, not measured cache usage or allocated memory.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1127,7 +1131,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Average user and system CPU time spent in seconds.",
+      "description": "CPU used by the postgres-exporter process, not PostgreSQL. 100% equals one CPU core; values can exceed 100% on multiple cores.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1221,7 +1225,7 @@
           "refId": "A"
         }
       ],
-      "title": "Average CPU Usage",
+      "title": "Exporter CPU Usage",
       "type": "timeseries"
     },
     {
@@ -1229,7 +1233,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Number of open file descriptors",
+      "description": "Open file descriptors in the postgres-exporter process, not PostgreSQL.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1325,7 +1329,7 @@
           "refId": "A"
         }
       ],
-      "title": "Open File Descriptors",
+      "title": "Exporter Open File Descriptors",
       "type": "timeseries"
     },
     {
@@ -1333,7 +1337,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Virtual and resident memory size in bytes.",
+      "description": "Resident and virtual memory of the postgres-exporter process, not PostgreSQL or the host.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1440,7 +1444,7 @@
           "refId": "B"
         }
       ],
-      "title": "Average Memory Usage",
+      "title": "Exporter Memory Usage",
       "type": "timeseries"
     },
     {
@@ -1533,7 +1537,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "pg_stat_activity_count{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\", state=\"active\"} !=0",
+          "expr": "sum by (datname, state) (pg_stat_activity_count{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\", state=\"active\"})",
           "format": "time_series",
           "interval": "",
           "intervalFactor": 2,
@@ -1630,7 +1634,7 @@
       "id": 60,
       "options": {
         "legend": {
-          "calcs": ["mean", "lastNotNull", "sum"],
+          "calcs": ["mean", "lastNotNull"],
           "displayMode": "table",
           "placement": "right",
           "showLegend": true
@@ -1747,7 +1751,7 @@
       "options": {
         "alertThreshold": true,
         "legend": {
-          "calcs": ["mean", "lastNotNull", "sum"],
+          "calcs": ["mean", "lastNotNull"],
           "displayMode": "table",
           "placement": "right",
           "showLegend": true
@@ -1765,7 +1769,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "pg_locks_count{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\", mode=~\"$mode\"} != 0",
+          "expr": "pg_locks_count{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\", mode=~\"$mode\"}",
           "format": "time_series",
           "intervalFactor": 2,
           "legendFormat": "{{datname}},{{mode}}",
@@ -1781,6 +1785,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Live rows fetched by index scans per second; this does not count SELECT statements or rows read by sequential scans.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1834,7 +1839,7 @@
               }
             ]
           },
-          "unit": "ops"
+          "unit": "suffix:rows/s"
         },
         "overrides": []
       },
@@ -1847,7 +1852,7 @@
       "id": 5,
       "options": {
         "legend": {
-          "calcs": ["mean", "lastNotNull", "sum"],
+          "calcs": ["mean", "lastNotNull"],
           "displayMode": "table",
           "placement": "right",
           "showLegend": true
@@ -1875,7 +1880,7 @@
           "step": 2
         }
       ],
-      "title": "Fetch data (SELECT)",
+      "title": "Rows Fetched via Index Scans",
       "type": "timeseries"
     },
     {
@@ -1949,7 +1954,7 @@
       "id": 66,
       "options": {
         "legend": {
-          "calcs": ["mean", "lastNotNull", "sum"],
+          "calcs": ["mean", "lastNotNull"],
           "displayMode": "table",
           "placement": "right",
           "showLegend": true
@@ -1997,6 +2002,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Rows inserted per second, not SQL statements per second.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2050,7 +2056,7 @@
               }
             ]
           },
-          "unit": "ops"
+          "unit": "suffix:rows/s"
         },
         "overrides": []
       },
@@ -2064,7 +2070,7 @@
       "options": {
         "alertThreshold": true,
         "legend": {
-          "calcs": ["mean", "lastNotNull", "sum"],
+          "calcs": ["mean", "lastNotNull"],
           "displayMode": "table",
           "placement": "right",
           "showLegend": true
@@ -2092,7 +2098,7 @@
           "step": 2
         }
       ],
-      "title": "Insert data",
+      "title": "Rows Inserted",
       "type": "timeseries"
     },
     {
@@ -2100,6 +2106,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Rows updated per second, not SQL statements per second.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2153,7 +2160,7 @@
               }
             ]
           },
-          "unit": "ops"
+          "unit": "suffix:rows/s"
         },
         "overrides": []
       },
@@ -2167,7 +2174,7 @@
       "options": {
         "alertThreshold": true,
         "legend": {
-          "calcs": ["mean", "lastNotNull", "sum"],
+          "calcs": ["mean", "lastNotNull"],
           "displayMode": "table",
           "placement": "right",
           "showLegend": true
@@ -2195,7 +2202,7 @@
           "step": 2
         }
       ],
-      "title": "Update data",
+      "title": "Rows Updated",
       "type": "timeseries"
     },
     {
@@ -2203,6 +2210,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Live rows fetched by sequential scans plus index entries returned by index scans per second; this is not the number of rows sent to clients.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2256,7 +2264,7 @@
               }
             ]
           },
-          "unit": "ops"
+          "unit": "suffix:rows/s"
         },
         "overrides": []
       },
@@ -2269,7 +2277,7 @@
       "id": 14,
       "options": {
         "legend": {
-          "calcs": ["mean", "lastNotNull", "sum"],
+          "calcs": ["mean", "lastNotNull"],
           "displayMode": "table",
           "placement": "right",
           "showLegend": true
@@ -2297,7 +2305,7 @@
           "step": 2
         }
       ],
-      "title": "Return data",
+      "title": "Rows Returned by Scans",
       "type": "timeseries"
     },
     {
@@ -2390,7 +2398,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "pg_stat_activity_count{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\", state=~\"idle|idle in transaction|idle in transaction (aborted)\"}",
+          "expr": "sum by (datname, state) (pg_stat_activity_count{job=\"$job\", datname=~\"$datname\", instance=~\"$instance\", state=~\"idle|idle in transaction|idle in transaction [(]aborted[)]\"})",
           "format": "time_series",
           "intervalFactor": 2,
           "legendFormat": "{{datname}}, s: {{state}}",
@@ -2407,6 +2415,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Fraction of block accesses served by PostgreSQL shared buffers. Undefined when no blocks were accessed in the selected Interval; excludes the operating system cache.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2508,6 +2517,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Rows deleted per second, not SQL statements per second.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2561,7 +2571,7 @@
               }
             ]
           },
-          "unit": "ops"
+          "unit": "suffix:rows/s"
         },
         "overrides": []
       },
@@ -2575,7 +2585,7 @@
       "options": {
         "alertThreshold": true,
         "legend": {
-          "calcs": ["mean", "lastNotNull", "sum"],
+          "calcs": ["mean", "lastNotNull"],
           "displayMode": "table",
           "placement": "right",
           "showLegend": true
@@ -2603,7 +2613,7 @@
           "step": 2
         }
       ],
-      "title": "Delete data",
+      "title": "Rows Deleted",
       "type": "timeseries"
     },
     {
@@ -2611,26 +2621,13 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Rate of data written to temporary files by queries in this database.",
+      "description": "Average bytes per second written to temporary files over the selected Interval. No capacity or saturation threshold is implied.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
           "mappings": [],
-          "thresholds": {
-            "mode": "percentage",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
           "unit": "Bps"
         },
         "overrides": []
@@ -2643,17 +2640,21 @@
       },
       "id": 68,
       "options": {
-        "minVizHeight": 75,
-        "minVizWidth": 75,
-        "orientation": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
         "reduceOptions": {
-          "calcs": ["lastNotNull"],
+          "calcs": [
+            "lastNotNull"
+          ],
           "fields": "",
           "values": false
         },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true,
-        "sizing": "auto"
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -2663,7 +2664,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "irate(pg_stat_database_temp_bytes{job=\"$job\", instance=\"$instance\", datname=~\"$datname\"}[$interval])",
+          "expr": "rate(pg_stat_database_temp_bytes{job=\"$job\", instance=\"$instance\", datname=~\"$datname\"}[$interval])",
           "format": "time_series",
           "intervalFactor": 1,
           "legendFormat": "{{datname}}",
@@ -2672,13 +2673,14 @@
         }
       ],
       "title": "Temp File Write Rate",
-      "type": "gauge"
+      "type": "stat"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Checkpoint processing seconds per wall-clock second, displayed as a percentage. Write time includes checkpoint pacing; this is not disk utilization.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2764,7 +2766,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(pg_stat_bgwriter_checkpoint_write_time{job=\"$job\", instance=\"$instance\"}[$interval]) / 1000",
+          "expr": "rate(pg_stat_bgwriter_checkpoint_write_time_total{job=\"$job\", instance=\"$instance\"}[$interval]) / 1000",
           "format": "time_series",
           "intervalFactor": 1,
           "legendFormat": "write_time - Total amount of time that has been spent in the portion of checkpoint processing where files are written to disk.",
@@ -2777,7 +2779,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(pg_stat_bgwriter_checkpoint_sync_time{job=\"$job\", instance=\"$instance\"}[$interval]) / 1000",
+          "expr": "rate(pg_stat_bgwriter_checkpoint_sync_time_total{job=\"$job\", instance=\"$instance\"}[$interval]) / 1000",
           "format": "time_series",
           "intervalFactor": 1,
           "legendFormat": "sync_time - Total amount of time that has been spent in the portion of checkpoint processing where files are synchronized to disk.",
@@ -2785,7 +2787,7 @@
           "refId": "A"
         }
       ],
-      "title": "Checkpoint Time Saturation",
+      "title": "Checkpoint Processing Time",
       "type": "timeseries"
     },
     {
@@ -2877,7 +2879,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "irate(pg_stat_bgwriter_buffers_backend{job=\"$job\", instance=\"$instance\"}[$interval])",
+          "expr": "irate(pg_stat_bgwriter_buffers_backend_total{job=\"$job\", instance=\"$instance\"}[$interval])",
           "format": "time_series",
           "intervalFactor": 1,
           "legendFormat": "buffers_backend",
@@ -2888,7 +2890,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "irate(pg_stat_bgwriter_buffers_alloc{job=\"$job\", instance=\"$instance\"}[$interval])",
+          "expr": "irate(pg_stat_bgwriter_buffers_alloc_total{job=\"$job\", instance=\"$instance\"}[$interval])",
           "format": "time_series",
           "intervalFactor": 1,
           "legendFormat": "buffers_alloc",
@@ -2899,7 +2901,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "irate(pg_stat_bgwriter_buffers_backend_fsync{job=\"$job\", instance=\"$instance\"}[$interval])",
+          "expr": "irate(pg_stat_bgwriter_buffers_backend_fsync_total{job=\"$job\", instance=\"$instance\"}[$interval])",
           "format": "time_series",
           "intervalFactor": 1,
           "legendFormat": "backend_fsync",
@@ -2910,7 +2912,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "irate(pg_stat_bgwriter_buffers_checkpoint{job=\"$job\", instance=\"$instance\"}[$interval])",
+          "expr": "irate(pg_stat_bgwriter_buffers_checkpoint_total{job=\"$job\", instance=\"$instance\"}[$interval])",
           "format": "time_series",
           "intervalFactor": 1,
           "legendFormat": "buffers_checkpoint",
@@ -2921,7 +2923,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "irate(pg_stat_bgwriter_buffers_clean{job=\"$job\", instance=\"$instance\"}[$interval])",
+          "expr": "irate(pg_stat_bgwriter_buffers_clean_total{job=\"$job\", instance=\"$instance\"}[$interval])",
           "format": "time_series",
           "intervalFactor": 1,
           "legendFormat": "buffers_clean",

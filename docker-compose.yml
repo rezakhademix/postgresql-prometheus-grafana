@@ -4,20 +4,20 @@ services:
         image: postgres:15.4
         container_name: postgresql
         environment:
-            POSTGRES_USER: ${DB_USERNAME}
-            POSTGRES_PASSWORD: ${DB_PASSWORD}
-            POSTGRES_DB: ${DB_NAME}
+            POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+            POSTGRES_DB: ${DB_NAME:?Set DB_NAME in .env}
             PGDATA: /data/postgres
             TZ: Asia/Tehran
         healthcheck:
-            test: ["CMD-SHELL", "pg_isready -d ${DB_NAME} -U ${DB_USERNAME}"]
+            test: ["CMD-SHELL", "pg_isready -d \"$${POSTGRES_DB}\" -U \"$${POSTGRES_USER}\""]
             interval: 5s
             timeout: 5s
             retries: 5
         volumes:
             - postgresql:/data/postgres
         ports:
-            - "5432:5432"
+            - "${DB_PORT:-5432}:5432"
         restart: unless-stopped
         networks:
             - monitoring
@@ -44,7 +44,7 @@ services:
         image: grafana/grafana
         container_name: grafana
         environment:
-            GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+            GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env}
             GF_USERS_ALLOW_SIGN_UP: false
         volumes:
             - grafana:/var/lib/grafana
@@ -55,12 +55,15 @@ services:
             - monitoring
 
     postgresql-exporter:
-        image: prometheuscommunity/postgres-exporter
+        image: prometheuscommunity/postgres-exporter:v0.21.1
         container_name: postgresql-exporter
         ports:
             - "9187:9187"
+        command:
+            - '--datasource.uri=${DB_HOST:-postgresql}:5432/${DB_NAME:?Set DB_NAME in .env}?sslmode=disable'
         environment:
-            DATA_SOURCE_NAME: "postgres://${DB_USERNAME}:${DB_PASSWORD}@${DB_HOST}/${DB_NAME}?sslmode=disable"
+            DATA_SOURCE_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
+            DATA_SOURCE_PASS: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
         depends_on:
             prometheus:
                 condition: service_started
